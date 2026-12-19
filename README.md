@@ -219,7 +219,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
 | Variable | Type | Default | Required |
 |----------|------|---------|----------|
 | `immich_docker_deploy_postgres` | bool | `true` | ❌ |
-| `immich_docker_postgres_version` | string | `14-vectorchord0.4.3-pgvectors0.2.0` | ❌ |
+| `immich_docker_postgres_version` | string | - | If PostgreSQL is deployed by the role |
 | `immich_docker_postgres_image` | string | `ghcr.io/immich-app/postgres:{{ immich_docker_postgres_version }}` | ❌ |
 | `immich_docker_db_username` | string | `postgres` | ❌ |
 | `immich_docker_db_database_name` | string | `immich` | ❌ |
@@ -227,11 +227,14 @@ For detailed information, prerequisites, and troubleshooting, see the official d
 
 **Details:**
 - `immich_docker_deploy_postgres`: Deploy a PostgreSQL instance for Immich. Set to `false` if using an external PostgreSQL instance.
-- `immich_docker_postgres_version`: PostgreSQL Docker image version for Immich.
-- `immich_docker_postgres_image`: PostgreSQL Docker image for Immich.
+- `immich_docker_postgres_version`: Explicit PostgreSQL image tag. Required when `immich_docker_deploy_postgres` is `true`, including when `immich_docker_postgres_image` is set.
+- `immich_docker_postgres_image`: PostgreSQL Docker image for Immich. If set, this is the image the role deploys.
 - `immich_docker_db_username`: PostgreSQL username for Immich.
 - `immich_docker_db_database_name`: PostgreSQL database name for Immich.
 - `immich_docker_db_password`: PostgreSQL password for Immich.
+
+> [!IMPORTANT]
+> For an existing database, set `immich_docker_postgres_version` to the tag already in use. See [Immich's migration guide](https://immich.app/blog/v4-migration#postgresql-19) for major upgrades.
 
 ### Redis Settings
 
@@ -250,7 +253,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
 
 ## Example Playbooks
 
-**Bare Minimum:**
+**Bare Minimum (fresh deployment):**
 
 ```yml
 ---
@@ -259,6 +262,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
   roles:
     - role: tigattack.immich_docker
       vars:
+        immich_docker_postgres_version: '19-vectorchord1.5.0'
         immich_docker_db_password: your_secure_password_here
 ```
 
@@ -271,6 +275,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
   roles:
     - role: tigattack.immich_docker
       vars:
+        immich_docker_postgres_version: '19-vectorchord1.5.0'
         immich_docker_db_password: your_secure_password_here
         immich_docker_data_use_docker_volume: true
         immich_docker_data_volume:
@@ -310,6 +315,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
   roles:
     - role: tigattack.immich_docker
       vars:
+        immich_docker_postgres_version: '19-vectorchord1.5.0'
         immich_docker_db_password: your_secure_password_here
         immich_docker_machine_learning_acceleration: cuda
         immich_docker_transcoding_acceleration: nvenc
