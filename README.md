@@ -50,6 +50,8 @@ See [Example Playbooks](#example-playbooks) below.
 - `immich_docker_env_vars`: Environment variables to pass to the Immich server container. Empty dictionary (no env vars) by default.
 - `immich_docker_transcoding_acceleration`: Hardware acceleration backend for video transcoding.
 
+The role sets `IMMICH_CONFIG_MACHINE_LEARNING_URLS` for v4 and later server tags and floating tags such as `release`. Explicit older server versions use `IMMICH_MACHINE_LEARNING_URL`. Use `immich_docker_env_vars` to override the ML URL.
+
 #### Hardware Transcoding
 
 This role supports configuration for hardware transcoding to reduce CPU load during video processing. Hardware transcoding produces larger files than software transcoding but significantly reduces transcoding time and CPU usage.

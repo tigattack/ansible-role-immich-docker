@@ -59,6 +59,14 @@ immich_docker_volumes_to_manage:
 # region Core application
 
 # Server container environment variables
+immich_docker_server_ml_url_env_key: >-
+  {{
+    'IMMICH_MACHINE_LEARNING_URL'
+    if 'IMMICH_MACHINE_LEARNING_URL' in immich_docker_env_vars
+    or immich_docker_version is match('^v?[0-3](?:\.[0-9]+)?(?:\.[0-9]+(?:-[0-9A-Za-z.-]+)?)?$')
+    else 'IMMICH_CONFIG_MACHINE_LEARNING_URLS'
+  }}
+
 immich_docker_server_env: |
   {{
     {
@@ -69,7 +77,7 @@ immich_docker_server_env: |
       'DB_DATABASE_NAME': immich_docker_db_database_name,
       'REDIS_HOSTNAME': immich_docker_redis_container_name,
       'REDIS_PORT': '6379',
-      'IMMICH_MACHINE_LEARNING_URL': 'http://' ~ immich_docker_machine_learning_container_name ~ ':3003',
+      immich_docker_server_ml_url_env_key: 'http://' ~ immich_docker_machine_learning_container_name ~ ':3003',
     } | combine(immich_docker_env_vars) | combine(immich_docker_transcoding_hwaccel_config.env | default({}))
   }}
 

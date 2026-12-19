@@ -20,6 +20,12 @@
       ansible.builtin.assert:
         that: immich_container_ip | string | length > 0
 
+    - name: Assert the floating server tag uses the current machine learning URL variable
+      ansible.builtin.assert:
+        that:
+          - "'IMMICH_CONFIG_MACHINE_LEARNING_URLS=http://immich-machine-learning:3003' in container_info.container.Config.Env"
+          - not (container_info.container.Config.Env | select('match', '^IMMICH_MACHINE_LEARNING_URL=') | list)
+
     - name: Assert Immich server has a writable default cache bind mount
       vars:
         cache_mounts: "{{ container_info.container.Mounts | selectattr('Destination', 'equalto', '/cache') | list }}"
