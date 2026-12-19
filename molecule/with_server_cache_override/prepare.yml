@@ -1,0 +1,12 @@
+---
+- name: Run shared preparation
+  ansible.builtin.import_playbook: ../resources/prepare.yml
+
+- name: Prepare explicit server cache bind mount
+  hosts: all
+  tasks:
+    - name: Create the explicit server cache directory
+      ansible.builtin.file:
+        path: /opt/immich/custom-cache
+        mode: '0755'
+        state: directory

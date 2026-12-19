@@ -92,12 +92,14 @@ These options are mutually exclusive. Using the `immich_docker_data_*` variables
 |----------|------|---------|----------|
 | `immich_docker_bind_paths_root` | path | `/opt/immich` | ❌ |
 | `immich_docker_data_bind_path` | path | `<immich_docker_bind_paths_root>/data` | ❌ |
+| `immich_docker_server_cache_bind_path` | path | `<immich_docker_bind_paths_root>/cache` | ❌ |
 | `immich_docker_model_cache_bind_path` | path | `<immich_docker_bind_paths_root>/model_cache` | ❌ |
 | `immich_docker_db_data_bind_path` | path | `<immich_docker_bind_paths_root>/db` | ❌ |
 
 **Details:**
 - `immich_docker_bind_paths_root`: Root path for bind mounts. Used by the following variables' default values. If all are overridden with alternative paths, this has no effect.
 - `immich_docker_data_bind_path`: Immich data path on the host.
+- `immich_docker_server_cache_bind_path`: Host path for the server's `/cache`, separate from the machine learning model cache. Use fast local storage, ideally an SSD. The contents can be downloaded again and do not need backing up. A `/cache` mount in `immich_docker_extra_volumes` takes precedence.
 - `immich_docker_model_cache_bind_path`: Immich machine learning model cache path on the host.
 - `immich_docker_db_data_bind_path`: PostgreSQL data path on the host.
 

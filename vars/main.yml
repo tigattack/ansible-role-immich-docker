@@ -9,6 +9,8 @@ immich_docker_postgres_container_name: "{{ immich_docker_container_base_name }}-
 
 # region Storage
 
+immich_docker_use_default_server_cache: "{{ '/cache' not in (immich_docker_extra_volumes | map(attribute='target')) }}"
+
 # List of directories that must exist on the host for bind mounts, each conditionally created based on the user's storage configuration
 immich_docker_dirs:
   - description: Immich data directory
@@ -17,6 +19,12 @@ immich_docker_dirs:
     group: root
     mode: '0755'
     when: "{{ not immich_docker_data_use_docker_volume }}"
+  - description: Immich server cache directory
+    path: "{{ immich_docker_server_cache_bind_path }}"
+    owner: root
+    group: root
+    mode: '0755'
+    when: "{{ immich_docker_use_default_server_cache }}"
   - description: Immich ML model cache directory
     path: "{{ immich_docker_model_cache_bind_path }}"
     owner: root
@@ -78,6 +86,8 @@ immich_docker_container_mounts_base:
 immich_docker_container_mounts: >-
   {{
     immich_docker_container_mounts_base +
+    ([{'type': 'bind', 'target': '/cache', 'source': immich_docker_server_cache_bind_path}]
+     if immich_docker_use_default_server_cache else []) +
     (immich_docker_extra_volumes if immich_docker_extra_volumes | length > 0 else []) +
     (immich_docker_transcoding_hwaccel_config.mounts | default([]))
   }}
