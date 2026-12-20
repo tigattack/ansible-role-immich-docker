@@ -176,12 +176,12 @@ ansible-playbook playbook.yml
 
 | Variable | Type | Default | Required |
 |----------|------|---------|----------|
-| `immich_docker_machine_learning_version` | string | `release` | ❌ |
+| `immich_docker_machine_learning_version` | string | `immich_docker_version` | ❌ |
 | `immich_docker_machine_learning_acceleration` | string | `cpu` | ❌ |
 | `immich_docker_machine_learning_env_vars` | dict | `{}` | ❌ |
 
 **Details:**
-- `immich_docker_machine_learning_version`: Immich machine learning Docker image version (tag).
+- `immich_docker_machine_learning_version`: Base tag for the Immich machine learning Docker image. Set this explicitly if the server tag has no matching machine learning base tag.
 - `immich_docker_machine_learning_acceleration`: Hardware acceleration backend for machine learning. See <https://docs.immich.app/features/ml-hardware-acceleration/> for more information.
 - `immich_docker_machine_learning_env_vars`: Additional environment variables to pass to the Immich machine learning container.
 

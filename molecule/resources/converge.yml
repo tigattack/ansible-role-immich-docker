@@ -1,8 +1,19 @@
 ---
 - name: Converge
   hosts: all
+  vars:
+    immich_docker_db_password: immich_test_password
+    immich_docker_postgres_version: '14-vectorchord0.4.3-pgvectors0.2.0'
+  pre_tasks:
+    - name: Pre-pull the Immich container images
+      community.docker.docker_image_pull:
+        name: "{{ immich_image }}"
+        pull: not_present
+      loop: "{{ immich_docker_containers | map(attribute='image') | list }}"
+      loop_control:
+        loop_var: immich_image
+      retries: 2
+      delay: 10
+
   roles:
     - role: tigattack.immich_docker
-      vars:
-        immich_docker_db_password: immich_test_password
-        immich_docker_postgres_version: '14-vectorchord0.4.3-pgvectors0.2.0'

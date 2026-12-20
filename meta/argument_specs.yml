@@ -207,9 +207,10 @@ argument_specs:
 
       immich_docker_machine_learning_version:
         type: str
-        default: release
+        default: '{{ immich_docker_version }}'
         description:
-          - Immich machine learning Docker image version (tag).
+          - Base tag for the Immich machine learning Docker image. Defaults to O(immich_docker_version).
+          - Set this explicitly if the server tag has no matching machine learning base tag.
 
       immich_docker_machine_learning_acceleration:
         type: str

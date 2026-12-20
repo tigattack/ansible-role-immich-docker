@@ -70,7 +70,7 @@ immich_docker_machine_learning_extra_volumes: []
 
 # region Machine learning
 
-immich_docker_machine_learning_version: release
+immich_docker_machine_learning_version: "{{ immich_docker_version }}"
 
 # ML Hardware Acceleration
 # See https://docs.immich.app/features/ml-hardware-acceleration/
