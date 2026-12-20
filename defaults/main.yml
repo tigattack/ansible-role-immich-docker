@@ -35,6 +35,8 @@ immich_docker_bind_paths_root: /opt/immich
 
 immich_docker_data_bind_path: "{{ [immich_docker_bind_paths_root, 'data'] | path_join }}"
 
+immich_docker_server_cache_bind_path: "{{ [immich_docker_bind_paths_root, 'cache'] | path_join }}"
+
 immich_docker_model_cache_bind_path: "{{ [immich_docker_bind_paths_root, 'model_cache'] | path_join }}"
 
 immich_docker_db_data_bind_path: "{{ [immich_docker_bind_paths_root, 'db'] | path_join }}"
@@ -79,8 +81,8 @@ immich_docker_machine_learning_env_vars: {}
 # region PostgreSQL
 
 immich_docker_deploy_postgres: true
-immich_docker_postgres_version: '14-vectorchord0.4.3-pgvectors0.2.0'
-immich_docker_postgres_image: "ghcr.io/immich-app/postgres:{{ immich_docker_postgres_version }}"
+immich_docker_postgres_image: >-
+  {{ 'ghcr.io/immich-app/postgres:' ~ immich_docker_postgres_version if immich_docker_postgres_version is defined else '' }}
 
 immich_docker_db_username: postgres
 immich_docker_db_database_name: immich

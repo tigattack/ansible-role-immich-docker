@@ -1,0 +1,21 @@
+---
+- name: Verify the server cache override
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../defaults/main.yml
+    - ../../vars/main.yml
+    - ../../vars/hwaccel_config_maps.yml
+  tasks:
+    - name: Assert the override replaces the default mount and skips the fallback directory
+      vars:
+        immich_docker_extra_volumes:
+          - type: bind
+            source: /opt/immich/custom-cache
+            target: /cache
+        cache_mounts: "{{ immich_docker_container_mounts | selectattr('target', 'equalto', '/cache') | list }}"
+        managed_paths: "{{ immich_docker_dirs | selectattr('when') | map(attribute='path') | list }}"
+      ansible.builtin.assert:
+        that:
+          - cache_mounts == immich_docker_extra_volumes
+          - immich_docker_server_cache_bind_path not in managed_paths

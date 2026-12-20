@@ -20,6 +20,22 @@
       ansible.builtin.assert:
         that: immich_container_ip | string | length > 0
 
+    - name: Assert the floating server tag uses the current machine learning URL variable
+      ansible.builtin.assert:
+        that:
+          - "'IMMICH_CONFIG_MACHINE_LEARNING_URLS=http://immich-machine-learning:3003' in container_info.container.Config.Env"
+          - not (container_info.container.Config.Env | select('match', '^IMMICH_MACHINE_LEARNING_URL=') | list)
+
+    - name: Assert Immich server has a writable default cache bind mount
+      vars:
+        cache_mounts: "{{ container_info.container.Mounts | selectattr('Destination', 'equalto', '/cache') | list }}"
+      ansible.builtin.assert:
+        that:
+          - cache_mounts | length == 1
+          - cache_mounts[0].Type == 'bind'
+          - cache_mounts[0].Source == '/opt/immich/cache'
+          - cache_mounts[0].RW
+
     - name: Verify Immich responds to API request
       ansible.builtin.uri:
         url: http://{{ immich_container_ip }}:2283/api/server/ping
@@ -32,3 +48,6 @@
         that:
           - immich_api_response.status == 200
           - immich_api_response.json.res == 'pong'
+
+- name: Verify the server cache override
+  ansible.builtin.import_playbook: ../resources/verify_server_cache_override.yml

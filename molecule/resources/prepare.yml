@@ -14,7 +14,17 @@
       changed_when: false
       failed_when: systemctl_status.rc > 1
 
-    - name: Update apt cache
-      ansible.builtin.apt:
-        update_cache: true
-      when: ansible_facts.pkg_mgr == 'apt'
+    - name: Log in to GitHub Container Registry
+      vars:
+        ghcr_username: "{{ lookup('ansible.builtin.env', 'CI_GHCR_USERNAME') }}"
+        ghcr_token: "{{ lookup('ansible.builtin.env', 'CI_GHCR_TOKEN') }}"
+      community.docker.docker_login:
+        registry_url: ghcr.io
+        username: "{{ ghcr_username }}"
+        password: "{{ ghcr_token | ansible.builtin.register_secret }}"
+      when:
+        - ghcr_username | trim | length > 0
+        - ghcr_token | trim | length > 0
+      register:
+        ghcr_identity_token: >-
+          _task.result.login_result.IdentityToken | default('') | ansible.builtin.register_secret(validation_action='ignore')

@@ -59,6 +59,13 @@ argument_specs:
           - Mutually exclusive with C(immich_docker_data_*_volume) variables.
           - Only used if O(immich_docker_data_use_docker_volume=false) (default).
 
+      immich_docker_server_cache_bind_path:
+        type: path
+        default: <immich_docker_bind_paths_root>/cache
+        description:
+          - Immich server cache path on the host.
+          - Ignored if O(immich_docker_extra_volumes) contains a mount targeting C(/cache).
+
       immich_docker_model_cache_bind_path:
         type: path
         default: <immich_docker_bind_paths_root>/model_cache
@@ -225,8 +232,9 @@ argument_specs:
 
       immich_docker_postgres_version:
         type: str
-        default: '14-vectorchord0.4.3-pgvectors0.2.0'
-        description: PostgreSQL Docker image version for Immich.
+        description:
+          - PostgreSQL Docker image tag for Immich.
+          - Required when O(immich_docker_deploy_postgres=true), including when O(immich_docker_postgres_image) is set.
 
       immich_docker_postgres_image:
         type: str

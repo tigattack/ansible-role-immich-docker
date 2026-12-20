@@ -50,6 +50,8 @@ See [Example Playbooks](#example-playbooks) below.
 - `immich_docker_env_vars`: Environment variables to pass to the Immich server container. Empty dictionary (no env vars) by default.
 - `immich_docker_transcoding_acceleration`: Hardware acceleration backend for video transcoding.
 
+The role sets `IMMICH_CONFIG_MACHINE_LEARNING_URLS` for v4 and later server tags and floating tags such as `release`. Explicit older server versions use `IMMICH_MACHINE_LEARNING_URL`. Use `immich_docker_env_vars` to override the ML URL.
+
 #### Hardware Transcoding
 
 This role supports configuration for hardware transcoding to reduce CPU load during video processing. Hardware transcoding produces larger files than software transcoding but significantly reduces transcoding time and CPU usage.
@@ -92,12 +94,14 @@ These options are mutually exclusive. Using the `immich_docker_data_*` variables
 |----------|------|---------|----------|
 | `immich_docker_bind_paths_root` | path | `/opt/immich` | ❌ |
 | `immich_docker_data_bind_path` | path | `<immich_docker_bind_paths_root>/data` | ❌ |
+| `immich_docker_server_cache_bind_path` | path | `<immich_docker_bind_paths_root>/cache` | ❌ |
 | `immich_docker_model_cache_bind_path` | path | `<immich_docker_bind_paths_root>/model_cache` | ❌ |
 | `immich_docker_db_data_bind_path` | path | `<immich_docker_bind_paths_root>/db` | ❌ |
 
 **Details:**
 - `immich_docker_bind_paths_root`: Root path for bind mounts. Used by the following variables' default values. If all are overridden with alternative paths, this has no effect.
 - `immich_docker_data_bind_path`: Immich data path on the host.
+- `immich_docker_server_cache_bind_path`: Host path for the server's `/cache`, separate from the machine learning model cache. Use fast local storage, ideally an SSD. The contents can be downloaded again and do not need backing up. A `/cache` mount in `immich_docker_extra_volumes` takes precedence.
 - `immich_docker_model_cache_bind_path`: Immich machine learning model cache path on the host.
 - `immich_docker_db_data_bind_path`: PostgreSQL data path on the host.
 
@@ -217,7 +221,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
 | Variable | Type | Default | Required |
 |----------|------|---------|----------|
 | `immich_docker_deploy_postgres` | bool | `true` | ❌ |
-| `immich_docker_postgres_version` | string | `14-vectorchord0.4.3-pgvectors0.2.0` | ❌ |
+| `immich_docker_postgres_version` | string | - | If PostgreSQL is deployed by the role |
 | `immich_docker_postgres_image` | string | `ghcr.io/immich-app/postgres:{{ immich_docker_postgres_version }}` | ❌ |
 | `immich_docker_db_username` | string | `postgres` | ❌ |
 | `immich_docker_db_database_name` | string | `immich` | ❌ |
@@ -225,11 +229,14 @@ For detailed information, prerequisites, and troubleshooting, see the official d
 
 **Details:**
 - `immich_docker_deploy_postgres`: Deploy a PostgreSQL instance for Immich. Set to `false` if using an external PostgreSQL instance.
-- `immich_docker_postgres_version`: PostgreSQL Docker image version for Immich.
-- `immich_docker_postgres_image`: PostgreSQL Docker image for Immich.
+- `immich_docker_postgres_version`: Explicit PostgreSQL image tag. Required when `immich_docker_deploy_postgres` is `true`, including when `immich_docker_postgres_image` is set.
+- `immich_docker_postgres_image`: PostgreSQL Docker image for Immich. If set, this is the image the role deploys.
 - `immich_docker_db_username`: PostgreSQL username for Immich.
 - `immich_docker_db_database_name`: PostgreSQL database name for Immich.
 - `immich_docker_db_password`: PostgreSQL password for Immich.
+
+> [!IMPORTANT]
+> For an existing database, set `immich_docker_postgres_version` to the tag already in use. See [Immich's migration guide](https://immich.app/blog/v4-migration#postgresql-19) for major upgrades.
 
 ### Redis Settings
 
@@ -248,7 +255,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
 
 ## Example Playbooks
 
-**Bare Minimum:**
+**Bare Minimum (fresh deployment):**
 
 ```yml
 ---
@@ -257,6 +264,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
   roles:
     - role: tigattack.immich_docker
       vars:
+        immich_docker_postgres_version: '19-vectorchord1.5.0'
         immich_docker_db_password: your_secure_password_here
 ```
 
@@ -269,6 +277,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
   roles:
     - role: tigattack.immich_docker
       vars:
+        immich_docker_postgres_version: '19-vectorchord1.5.0'
         immich_docker_db_password: your_secure_password_here
         immich_docker_data_use_docker_volume: true
         immich_docker_data_volume:
@@ -308,6 +317,7 @@ For detailed information, prerequisites, and troubleshooting, see the official d
   roles:
     - role: tigattack.immich_docker
       vars:
+        immich_docker_postgres_version: '19-vectorchord1.5.0'
         immich_docker_db_password: your_secure_password_here
         immich_docker_machine_learning_acceleration: cuda
         immich_docker_transcoding_acceleration: nvenc

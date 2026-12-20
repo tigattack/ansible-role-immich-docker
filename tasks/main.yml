@@ -1,5 +1,11 @@
 ---
 
+- name: Require a pinned tag for managed PostgreSQL
+  ansible.builtin.assert:
+    that: immich_docker_postgres_version | default('', true) | trim | length > 0
+    fail_msg: Set immich_docker_postgres_version to the PostgreSQL image tag you currently use.
+  when: immich_docker_deploy_postgres
+
 - name: Import extra vars
   ansible.builtin.include_vars:
     file: hwaccel_config_maps.yml
@@ -47,6 +53,8 @@
         comparisons:
           '*': ignore
       loop: "{{ immich_docker_containers }}"
+      loop_control:
+        label: "{{ item.name }}"
 
 - name: Create Immich Docker network
   community.docker.docker_network:
