@@ -53,6 +53,8 @@
         comparisons:
           '*': ignore
       loop: "{{ immich_docker_containers }}"
+      loop_control:
+        label: "{{ item.name }}"
 
 - name: Create Immich Docker network
   community.docker.docker_network:
