@@ -48,3 +48,6 @@
         that:
           - immich_api_response.status == 200
           - immich_api_response.json.res == 'pong'
+
+- name: Verify the server cache override
+  ansible.builtin.import_playbook: ../resources/verify_server_cache_override.yml
